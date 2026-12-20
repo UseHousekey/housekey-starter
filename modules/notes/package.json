@@ -1,0 +1,20 @@
+{
+  "name": "notes-module",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "The notes module: stores short notes per person.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "@housekey/core": "*"
+  },
+  "devDependencies": {
+    "@housekey/testing": "*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  }
+}
