@@ -183,7 +183,7 @@ Build one app. It shows or hides pages per person based on their permissions, an
 
 To work on your copy you need git and Node 22.19 or later.
 
-- **No repository yet?** `npm create @housekey@latest my-housekey` puts this starter, for the newest Housekey version, in a new folder `my-housekey` and offers to run `npm install` and `git init` there. Then `cd my-housekey`, run `npm install` if you didn't let it, and go on with the last two commands below. When you want Cloudflare to build it, push the folder to a new GitHub or GitLab repository ([Without the Deploy button](#without-the-deploy-button)). Its options, and what to do behind a proxy, are in the [`@housekey/create` README](https://github.com/UseHousekey/housekey/blob/main/packages/create/README.md).
+- **No repository yet?** `npm create @housekey@latest my-housekey` puts this starter, for the newest Housekey version, in a new folder `my-housekey` and offers to run `npm install` and `git init` there. Then `cd my-housekey`, run `npm install` if you didn't let it, and go on with the last two commands below. When you want Cloudflare to build it, push the folder to a new GitHub or GitLab repository ([Without the Deploy button](#without-the-deploy-button)). Its options, and what to do behind a proxy, are in the [`@housekey/create` README](https://github.com/UseHousekey/housekey/blob/main/packages/create/README.md). For a home with Home Assistant, `npm create @housekey@latest my-home -- --template home-assistant` starts from the template of the [Home Assistant module](https://github.com/UseHousekey/housekey-home-assistant) instead, which has its own README for the setup.
 - **Already have a repository?** Clone it and install:
 
 ```sh
