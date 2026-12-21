@@ -18,6 +18,9 @@ services:
       # Optional: a random code of 16 or more letters and digits (Compose changes a `$` in .env
       # values). Empty: Housekey generates one and prints it in `docker compose logs housekey`.
       SETUP_CODE: ${SETUP_CODE:-}
+      # Optional: the time zone module jobs with a daily time use, such as Europe/Amsterdam.
+      # Empty: the time zone of the browser you did the setup with.
+      TIMEZONE: ${TIMEZONE:-}
       # Secrets your modules declare (see "Secrets" in the module contract, linked from README.md):
       # add a line like the one below and put the value in .env in single quotes, LIGHT_HA_TOKEN='…',
       # so Compose leaves a $ in it alone.
