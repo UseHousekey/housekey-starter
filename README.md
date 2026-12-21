@@ -9,7 +9,7 @@ Housekey itself (the framework, its documentation and its security model) lives 
 - `src/modules.ts`: the modules to load, read by both `src/worker.ts` (for Cloudflare) and `src/server.ts` (for Node and Docker);
 - `housekey.apps.json`: the app folder to include (usually one);
 - `apps/notes` and `modules/notes`: the example notes app and module, yours to change, rename or remove;
-- `wrangler.jsonc`: the Cloudflare settings; `Dockerfile` and `compose.example.yaml`: Docker;
+- `wrangler.jsonc`: the Cloudflare settings, including the Durable Object that carries live updates; `Dockerfile` and `compose.example.yaml`: Docker;
 - `package.json`: the Housekey version you use and the commands below.
 
 ## Quick start
@@ -127,7 +127,7 @@ On Cloudflare, D1 keeps its own history: **Time Travel** restores the database t
 
 ### Without Docker
 
-`npm ci` followed by `npm run build:node` builds the server (`dist/server/server.mjs`) and the static files (`dist/assets`); `npm run start:node` runs it with Node 22.19 or later. It needs no other software, but it must sit behind a reverse proxy that handles HTTPS (Caddy, nginx, Traefik, ...). Settings are environment variables; `start:node` doesn't read `.env`, so set them in your service manager (for example `Environment=` lines in a systemd unit):
+`npm ci` followed by `npm run build:node` builds the server (`dist/server/server.mjs`) and the static files (`dist/assets`); `npm run start:node` runs it with Node 22.19 or later. It needs no other software, but it must sit behind a reverse proxy that handles HTTPS (Caddy, nginx, Traefik, ...). The proxy must also pass WebSocket upgrades on the same address, or apps show their live updates as offline: Caddy and Traefik do so by default; nginx needs `proxy_http_version 1.1;`, `proxy_set_header Upgrade $http_upgrade;` and `proxy_set_header Connection "upgrade";` in its `location`. Settings are environment variables; `start:node` doesn't read `.env`, so set them in your service manager (for example `Environment=` lines in a systemd unit):
 
 | Variable | Meaning |
 |---|---|
@@ -178,6 +178,8 @@ Going back to the previous version works: the database stays usable by the relea
 ## Your own apps and modules
 
 Build one app. It shows or hides pages per person based on their permissions, and adapts its look with their settings. The [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone) shows the pattern, and the example notes app does it on a small scale. An app is a folder of static files with an `index.html` and a standard web app manifest, whose `"housekey"` member holds Housekey's own fields (the app id and the minimum permissions someone needs to use it). Server logic goes in modules: TypeScript packages that add API routes, database tables and permissions.
+
+**Live updates** reach open apps at once: add a note on your phone and it shows on your tablet without reloading. The Durable Object that carries them (`HousekeyLive` in `wrangler.jsonc` and `src/worker.ts`) is part of every copy, also when no module uses it: there is nothing to set up, and the Deploy button creates it. On Cloudflare's free plan an unused object costs nothing; a module that keeps a connection to another service open while someone uses the app costs more of the daily allowance, and its README says how much (see the [free plan limits](https://github.com/UseHousekey/housekey#free-plan-limits)). With Docker they use the same port; the included Caddy configuration passes them through. How a module and an app use them is in the [module contract](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#live-updates) and the [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#live-updates).
 
 To work on your copy you need git and Node 22.19 or later.
 
