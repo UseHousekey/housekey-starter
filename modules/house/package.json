@@ -1,9 +1,9 @@
 {
-  "name": "notes-module",
+  "name": "house-module",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "The notes module: stores short notes per person.",
+  "description": "The house module behind Full house: windows, who came by today, and one question a day.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

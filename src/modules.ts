@@ -1,4 +1,4 @@
-import { notes } from 'notes-module';
+import { house } from 'house-module';
 
 // Your modules. src/worker.ts and src/server.ts both load this list.
-export const modules = [notes];
+export const modules = [house];

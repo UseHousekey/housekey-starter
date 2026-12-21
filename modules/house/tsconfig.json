@@ -1,4 +1,4 @@
-// EXAMPLE: TypeScript settings for the notes example.
+// EXAMPLE: TypeScript settings for the house module.
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {

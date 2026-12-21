@@ -1,4 +1,4 @@
-// EXAMPLE app build. Housekey serves the built folder (dist) at /apps/notes/, so every URL in the
+// EXAMPLE app build. Housekey serves the built folder (dist) at /apps/full-house/, so every URL in the
 // output must be relative: base './'. The web app manifest and the icons live in public/ and are copied as is.
 import { defineConfig } from 'vite';
 
@@ -30,6 +30,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     modulePreload: { polyfill: false },
+    // Three.js is a separate chunk of about 600 KB (150 KB compressed), loaded after the first paint.
+    chunkSizeWarningLimit: 800,
+    // The licences of the bundled packages (Three.js: MIT; the Plus Jakarta Sans font: SIL OFL 1.1), served next to the app.
+    license: { fileName: 'licenses.md' },
   },
   server: {
     port,

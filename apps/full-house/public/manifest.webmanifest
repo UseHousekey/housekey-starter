@@ -1,0 +1,28 @@
+{
+  "name": "Full house",
+  "short_name": "Full house",
+  "description": "Every person has a window. Join, and your light comes on.",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "theme_color": "#2453d6",
+  "background_color": "#f5f7fd",
+  "housekey": {
+    "id": "full-house",
+    "join": {
+      "text": {
+        "en": "Your window is ready, {name}. Join, and your light comes on.",
+        "nl": "Je raam is klaar, {name}. Doe mee, dan gaat je licht aan."
+      },
+      "image": "join.png"
+    },
+    "welcome": {
+      "text": {
+        "en": "Someone lives here. To come in, open the invite link you received.",
+        "nl": "Hier wonen mensen. Open de uitnodigingslink die je hebt gekregen om binnen te komen."
+      },
+      "image": "join.png"
+    }
+  }
+}

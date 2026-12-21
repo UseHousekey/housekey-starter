@@ -2,9 +2,9 @@
 
 **AI makes apps easy to build. [Housekey](https://github.com/UseHousekey/housekey) makes them easy to share** with the people you choose.
 
-This is your own Housekey: a web app for your household, family or friends on your own address. Everyone joins with an invite link and gets one app that adapts to them. Make a copy of this repository, put it on Cloudflare's free plan or on your own machine with Docker, and change the example notes app into what you need.
+This is your own Housekey: a web app for your household, family or friends on your own address. Everyone joins with an invite link and gets one app that adapts to them. Make a copy of this repository, put it on Cloudflare's free plan or on your own machine with Docker, and change the example app, [Full house](#full-house), into what you need: with your own hands, or with the AI coding tool you already use.
 
-![The same notes app on two phones. Alice, the admin, can write and delete notes and has a "Manage the household" button. Grandma can only read her notes, in larger text, without any buttons.](https://github.com/UseHousekey/housekey/raw/main/docs/images/hero.webp)
+![Full house on two phones in the evening: a 3D house with a lit window for each of Alice, Bob and Grandma, each with their own thing in it. Alice, the admin, has answered today's question and reads her answer and Bob's. Grandma uses simple mode: larger text, an answer field and one large Answer button; the two other answers wait until she gives hers.](https://github.com/UseHousekey/housekey/raw/main/docs/images/hero.webp)
 
 > **Status: pre-release.** The framework is complete for its first version but has not had a public release yet. This starter installs Housekey from npm, so it works once the `@housekey` packages are published.
 
@@ -22,19 +22,18 @@ You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a 
 4. **Create a passkey.** Your browser asks you to save a passkey on this device (a phone, a computer with a fingerprint reader, Windows Hello or a security key). A passkey replaces a password: you use it to confirm admin actions. Setup then opens the admin section, and you are the admin.
 
    ![The setup page in two steps: first the setup code, then your name and a button to create a passkey](https://github.com/UseHousekey/housekey/raw/main/docs/images/setup.webp)
-5. **Create a role.** Open **Roles** and create one, for example "Family", with both notes permissions ticked (**Read notes** and **Write notes**).
-6. **Give yourself the role.** The admin is a person too and gets the same app. Open **People**, then your own name, tick "Family" and save. Without a role, the app says you have no access.
-7. **Invite the first person.** On **People**, add a person, tick the "Family" role, and press **Create invite link**. Send the link, for example in a chat. Everyone gets the same app (out of the box: the example notes app); there is nothing to assign.
+5. **Open the app.** The admin is a person too and gets the same app: open your address in a new tab. Out of the box that is [Full house](#full-house), a house with one window lit: yours.
+6. **Invite the first person.** In the admin section, on **People**, add a person and press **Create invite link**. Send the link, for example in a chat. Everyone gets the same app; there is nothing to assign, and Full house needs no role. Roles come in when your app has parts not everyone may use.
 
    ![The admin section: Grandma's page with her name, a fresh invite link to copy, her devices and her roles](https://github.com/UseHousekey/housekey/raw/main/docs/images/admin-person-desktop.webp)
-8. **They join.** They open the link on their phone and tap **Join**; the app opens. If a chat app opens the link in its own built-in browser, they should open it in Safari or Chrome instead; the join page says so too.
+7. **They join.** They open the link on their phone and tap **Join**; the app opens, and their window lights up in your house too. If a chat app opens the link in its own built-in browser, they should open it in Safari or Chrome instead; the join page says so too.
 
-   <img src="https://github.com/UseHousekey/housekey/raw/main/docs/images/join-phone.webp" width="240" alt="The join page on a phone: the Notes app icon, &quot;Hi Grandma&quot;, a short explanation and a Join button">
-9. **Add the app to the home screen.** On Android: browser menu → **Install app**. On iPhone: **Share** → **Add to Home Screen**, then a pairing code signs the app in once. See [Phones](#phones).
+   <img src="https://github.com/UseHousekey/housekey/raw/main/docs/images/join-phone.webp" width="240" alt="The join page on a phone: the Full house icon and name, a picture of the house, &quot;Your window is ready, Grandma. Join, and your light comes on.&quot;, a short explanation and a Join button">
+8. **Add the app to the home screen.** On Android: browser menu → **Install app**. On iPhone: **Share** → **Add to Home Screen**, then a pairing code signs the app in once. See [Phones](#phones).
 
 Every push to your repository's main branch rebuilds and redeploys Housekey (Cloudflare runs `npm run build`, then `npm run deploy`, which builds again and deploys). Database changes are applied automatically on the first request after a deploy. To change a file without installing anything, open it in your repository on GitHub, click the pencil (**Edit**), make the change and press **Commit changes**; GitLab has the same in its web editor.
 
-To make the app simpler for someone, open their page, then **Advanced** → **Settings (JSON)**, and enter `{"simpleMode": true}`: the example notes app then shows larger text and fewer buttons. Settings are free-form JSON that your app reads; see [One app for everyone](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone).
+To make the app simpler for someone, open their page, then **Advanced** → **Settings (JSON)**, and enter `{"simpleMode": true}`: Full house then shows larger text and one large button to answer. Settings are free-form JSON that your app reads; see [One app for everyone](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone).
 
 ### Choose your address before setup
 
@@ -72,6 +71,34 @@ You can also put a repository you made yourself on Cloudflare: a copy made with 
 - **Connect the repository**, so that every push deploys, as with the button. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create**, then the option to import a repository, and pick yours. Set the build command to `npm run build` and the deploy command to `npm run deploy`, as the Deploy button does. A build that runs only `npx wrangler deploy` fails, because the files Housekey generates during the build are missing. There is no form for **SETUP_CODE**: either let Housekey generate one ([Finding the setup code](#finding-the-setup-code)), or add it under your Worker's **Settings** → **Variables and Secrets** as type **Secret** before you open the setup page. Then go on with step 2 of the [quick start](#quick-start). The dashboard's menu names change now and then; if they differ from these, look for the same settings.
 - **Deploy from your computer** (needs git and Node 22.19 or later): in a clone of your repository (or a folder from `npm create`), run `npm install`, then `npx wrangler login`, then `npm run deploy`. This creates the Worker and its database like the button does, but later changes only go live when you run `npm run deploy` again. To choose a setup code, run `npx wrangler secret put SETUP_CODE` after the first deploy and before you open the setup page.
 
+## Full house
+
+The app this starter comes with. Every person in your Housekey has a window in one 3D house, with their name under it, and their light comes on when they join. It shows what Housekey does: invites, names, live updates and one app that adapts to each person.
+
+- **Windows:** everyone chooses what stands in their window (a lamp, a plant, a cat …) and the colour of their light. The house grows with the number of people, up to 49 windows; the menu lists everyone.
+- **A question a day:** you see the others' answers after giving yours. Answers are kept for one day. The admin, or someone with the permission **Ask today’s question** (`house.ask`), can replace today's question with their own.
+- **Live:** when someone joins, decorates or answers, open apps show it at once.
+- **Notifications, if people want them:** in the menu, each person can turn on notifications on their device for when someone joins and when today's question is up (at 09:00, or when someone asks their own question; that one only once a day). On iPhone and iPad that works in the app on the home screen.
+- **No tracking feel:** everyone sees everyone's name and whether they were here today, never when or for how long.
+- **Simple mode** (`{"simpleMode": true}` in a person's settings): large text and one large button to answer. No menu: no notifications switch and no sign-out.
+- **The day** follows the instance time zone (see **Scheduled jobs** under [Your own apps and modules](#your-own-apps-and-modules) for how to change it); a new question starts at midnight.
+- **Make it yours:** the admin's menu has prompts to copy into an AI coding tool, such as "turn the house into a lighthouse" or "add a shared shopping list". Housekey doesn't change your app by itself: the tool changes the code in your copy of this repository, and your next push or `npm run deploy` gives everyone the new version.
+
+  <img src="https://github.com/UseHousekey/housekey/raw/main/docs/images/make-it-yours.webp" width="340" alt="Make it yours in Full house's menu, which only the admin sees: &quot;AI makes apps easy to build&quot;, a prompt goes into the AI coding tool you use on your copy of the project, and pushing the change gives everyone the new version. Below, prompt cards: Another building, opened to a prompt that turns the house into a lighthouse, with a Copy button; Your own questions; New things for the windows; A shopping list">
+- **English and Dutch.**
+- **Without 3D** (older phones, no WebGL) the windows show as a plain list.
+
+| To change | Look in |
+|---|---|
+| The building, garden and light | `apps/full-house/src/scene.ts` |
+| Things for the windows | `apps/full-house/src/things.ts`, plus the lists in `apps/full-house/src/model.ts` and `modules/house/src/index.ts` |
+| The questions | `apps/full-house/src/questions.ts` |
+| Texts | `apps/full-house/src/i18n.ts`, and the notifications in `modules/house/src/index.ts` |
+| When the question notification comes | `QUESTION_AT` in `modules/house/src/index.ts` |
+| The join page, the icon and the name on the home screen | `apps/full-house/public/` (`manifest.webmanifest`, `join.png` and the icons) |
+
+The 3D house uses [Three.js](https://threejs.org) (MIT licence), loaded after the rest of the app, and the font is [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (SIL Open Font License 1.1). The build writes their licence texts to `apps/full-house/dist/licenses.md`, which is served with the app.
+
 ## Run with Docker
 
 Housekey also runs on your own machine: a small home server, a NAS that runs Docker, or a rented server. `compose.example.yaml` runs Housekey behind [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate by itself.
@@ -97,7 +124,7 @@ Housekey only works over HTTPS with a certificate every phone trusts; passkeys a
    ```
 2. **Start it:** `docker compose up -d --build`. The first build takes a few minutes.
 3. **Get the setup code:** `docker compose logs housekey`. While setup is not finished, the code is printed at startup, as `housekey: setup code XXXX-XXXX-XXXX`, and again each time the setup page opens. Use the last code shown.
-4. **Do the setup right away** at `https://family.example.com`, then continue with step 4 of the [quick start](#quick-start): create your passkey, a role, and invite people.
+4. **Do the setup right away** at `https://family.example.com`, then continue with step 4 of the [quick start](#quick-start): create your passkey, open the app, and invite people.
 
 Good to know:
 
@@ -186,17 +213,18 @@ Going back to the previous version works: the database stays usable by the relea
 
 ## Your own apps and modules
 
-Build one app. It shows or hides pages per person based on their permissions, and adapts its look with their settings. The [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone) shows the pattern, and the example notes app does it on a small scale. An app is a folder of static files with an `index.html` and a standard web app manifest, whose `"housekey"` member holds Housekey's own fields (the app id and the minimum permissions someone needs to use it). Server logic goes in modules: TypeScript packages that add API routes, database tables and permissions.
+Build one app. It shows or hides pages per person based on their permissions, and adapts its look with their settings. The [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone) shows the pattern, and Full house does it on a small scale: the invite button and **Make it yours** only for the admin, **Ask today’s question** only with its permission, and simple mode from the person's settings. An app is a folder of static files with an `index.html` and a standard web app manifest, whose `"housekey"` member holds Housekey's own fields (the app id and the minimum permissions someone needs to use it). Server logic goes in modules: TypeScript packages that add API routes, database tables and permissions.
 
-**Live updates** reach open apps at once: add a note on your phone and it shows on your tablet without reloading. The Durable Object that carries them (`HousekeyLive` in `wrangler.jsonc` and `src/worker.ts`) is part of every copy, also when no module uses it: there is nothing to set up, and the Deploy button creates it. On Cloudflare's free plan an unused object costs nothing; a module that keeps a connection to another service open while someone uses the app costs more of the daily allowance, and its README says how much (see the [free plan limits](https://github.com/UseHousekey/housekey#free-plan-limits)). With Docker they use the same port; the included Caddy configuration passes them through. How a module and an app use them is in the [module contract](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#live-updates) and the [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#live-updates).
+**Live updates** reach open apps at once: when someone joins, their window lights up on everyone's screen without reloading. The Durable Object that carries them (`HousekeyLive` in `wrangler.jsonc` and `src/worker.ts`) is part of every copy, also when no module uses it: there is nothing to set up, and the Deploy button creates it. On Cloudflare's free plan an unused object costs nothing; a module that keeps a connection to another service open while someone uses the app costs more of the daily allowance, and its README says how much (see the [free plan limits](https://github.com/UseHousekey/housekey#free-plan-limits)). With Docker they use the same port; the included Caddy configuration passes them through. How a module and an app use them is in the [module contract](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#live-updates) and the [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#live-updates).
 
-**Scheduled jobs** let a module do something on its own, every few minutes or daily at a set time, such as fetching the state of another service. There is nothing to set up. On Cloudflare the cron trigger in `wrangler.jsonc` runs them once a minute; the Deploy button creates it, and while no module has a job each run ends at once. It uses one of the five cron triggers a Cloudflare account has: if your other Workers already use all five, a deploy can fail. Then free one in another Worker, or, while no module has a job, remove `triggers` from `wrangler.jsonc`. With Docker and Node the server runs them itself. `npm run dev` doesn't run them by itself: start one round with `curl http://localhost:8787/cdn-cgi/local/scheduled`. Daily times follow the time zone of the browser you did the setup with; the admin section shows it under **Roles**. To use another one, set `TIMEZONE` to a name such as `Europe/Amsterdam`: on Cloudflare under your Worker's **Settings** → **Variables and Secrets** as type **Secret** (a plain text variable is removed by the next deploy) or in `vars` in `wrangler.jsonc`, with Docker in `.env`, and in the environment for Node. How a module declares jobs is in the [module contract](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#scheduled-jobs).
+**Scheduled jobs** let a module do something on its own, every few minutes or daily at a set time, such as fetching the state of another service; Full house uses one to start a new day at midnight and one for the 09:00 question notification. There is nothing to set up. On Cloudflare the cron trigger in `wrangler.jsonc` runs them once a minute; the Deploy button creates it, and while no module has a job each run ends at once. It uses one of the five cron triggers a Cloudflare account has: if your other Workers already use all five, a deploy can fail. Then free one in another Worker, or, while no module has a job, remove `triggers` from `wrangler.jsonc`. With Docker and Node the server runs them itself. `npm run dev` doesn't run them by itself: start one round with `curl http://localhost:8787/cdn-cgi/local/scheduled`. Daily times follow the time zone of the browser you did the setup with; the admin section shows it under **Roles**. To use another one, set `TIMEZONE` to a name such as `Europe/Amsterdam`: on Cloudflare under your Worker's **Settings** → **Variables and Secrets** as type **Secret** (a plain text variable is removed by the next deploy) or in `vars` in `wrangler.jsonc`, with Docker in `.env`, and in the environment for Node. How a module declares jobs is in the [module contract](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#scheduled-jobs).
 
 This repository holds only what is yours:
 
 - `src/modules.ts`: the modules to load, read by both `src/worker.ts` (for Cloudflare) and `src/server.ts` (for Node and Docker);
 - `housekey.apps.json`: the app folder to include (usually one);
-- `apps/notes` and `modules/notes`: the example notes app and module, yours to change, rename or remove;
+- `apps/full-house` and `modules/house`: the example app and its module, yours to change, rename or remove;
+- `seed.json`: example people for your local database;
 - `wrangler.jsonc`: the Cloudflare settings, including the Durable Object that carries live updates; `Dockerfile` and `compose.example.yaml`: Docker;
 - `package.json`: the Housekey version you use and the commands below.
 
@@ -211,11 +239,11 @@ To work on your copy you need git and Node 22.19 or later.
 git clone https://github.com/<you>/<your-copy>
 cd <your-copy>
 npm install
-npm run seed:local       # example people in the local database, prints invite links
-npm run dev              # builds and starts wrangler dev on http://localhost:8787
+npm run seed:local                # example people from seed.json in the local database, prints invite links
+npm run dev                       # builds and starts wrangler dev on http://localhost:8787
 ```
 
-Open one of the printed invite links and press **Join**; the notes app opens. Alice and Bob can write notes; Grandma can only read hers and has simple mode on. `seed:local` marks setup as complete, so a seeded database has no admin. To try the setup flow and the admin section, start from an empty local database: `npm run dev` without seeding, open http://localhost:8787, and enter the setup code printed in the wrangler output (or set `SETUP_CODE` of at least 12 characters in `.dev.vars`, see `.dev.vars.example`). Chrome DevTools can emulate a passkey under **WebAuthn**. To reset, delete `.wrangler/state`.
+Open one of the printed invite links and press **Join**; Full house opens. Alice and Bob may choose the question; Grandma has simple mode on. Open a second link in another browser profile to watch a window light up. `npm run dev` doesn't run the scheduled jobs by itself, so the day follows UTC until you start one round (see Scheduled jobs above). `seed:local` marks setup as complete, so a seeded database has no admin. To try the setup flow and the admin section, start from an empty local database: `npm run dev` without seeding, open http://localhost:8787, and enter the setup code printed in the wrangler output (or set `SETUP_CODE` of at least 12 characters in `.dev.vars`, see `.dev.vars.example`). Chrome DevTools can emulate a passkey under **WebAuthn**. To reset, delete `.wrangler/state`.
 
 Two messages look like errors but aren't: `npm install` may say that some packages (esbuild, workerd) have install scripts "not yet covered by allowScripts", and `npm test` prints `ExperimentalWarning` lines about Web Crypto. Both are expected.
 
@@ -223,15 +251,15 @@ Two messages look like errors but aren't: `npm install` may say that some packag
 
 ### Your own module
 
-For example a module `chores`, starting from the notes module:
+For example a module `chores`, starting from the house module:
 
-1. **Copy** `modules/notes` to `modules/chores`.
-2. **Rename.** In `modules/chores/package.json`, set `"name": "chores-module"`. In `src/index.ts`, set the module's `id` to `chores` and its `name` (what the admin sees in the role editor); give each permission an id starting with `chores.`, and its own `label` and `description`; start every table **and index** name in the migration and in `sqliteTable(...)` with `chores_`; and rename `export const notes` to `export const chores`. In `test/`, change the import, `modules: [chores]`, the permission ids and the `/api/chores` paths.
+1. **Copy** `modules/house` to `modules/chores`.
+2. **Rename.** In `modules/chores/package.json`, set `"name": "chores-module"`. In `src/index.ts`, set the module's `id` to `chores` and its `name` (what the admin sees in the role editor); give each permission and each live topic an id starting with `chores.`, and each permission its own `label` and `description`; start every table **and index** name in the migration and in `sqliteTable(...)` with `chores_`; rename `export const house` to `export const chores`; and remove the routes, jobs and tables you don't need. In `test/`, change the import, `modules: [chores]`, the permission ids and the `/api/chores` paths. The framework's [notes example](https://github.com/UseHousekey/housekey/tree/main/examples/modules/notes) is a smaller module to start from.
 3. **Register.** Run `npm install` once, so the new folder is linked. Then add the module to `src/modules.ts`, which both the Cloudflare and the Node entry load:
    ```ts
    import { chores } from 'chores-module';
    // ...
-   export const modules = [notes, chores];
+   export const modules = [house, chores];
    ```
 4. **Secrets.** A module that needs an access token or another secret value declares it, for example `CHORES_API_TOKEN`. On Cloudflare, set it with `npx wrangler secret put CHORES_API_TOKEN` or in the dashboard as a secret; with Docker, add it to `compose.yaml` and `.env` as the commented `LIGHT_HA_TOKEN` line shows. For `npm run dev`, put it in `.dev.vars`. Add the name without a value to `.dev.vars.example`, so the next person knows to set it, and a description under `cloudflare.bindings` in `package.json`, which the Deploy form shows next to it. A secret that another system sends to the module (such as an automation calling it) must be a random value of at least 32 characters, for example from `openssl rand -hex 32`; the admin section shows a shorter one as too short. Each name in `.dev.vars.example` becomes a field of the Deploy form, so leave out an optional secret most people won't use. The admin section shows which secrets are set. See [Secrets](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#secrets).
 5. **Check** with `npm test`, `npm run build`, then commit, including `package-lock.json`, so the deploy build installs the versions you tested.
@@ -245,14 +273,14 @@ Other kinds of modules:
 
 ### Your own app
 
-1. **Copy** `apps/notes` to `apps/family` and set `"name": "family-app"` in its `package.json`.
-2. **Name it.** In `public/manifest.webmanifest`, set the name, the colours, `housekey.id` (for example `family`), `housekey.permissions` (the minimum permission someone needs to use the app, for example your module's read permission) and the welcome text, and replace the icons.
-3. **Register.** In `housekey.apps.json`, replace `apps/notes/dist` with `apps/family/dist`. Run `npm install` once, so the new folder is linked; `npm run build` builds every app that has a `build` script.
+1. **Copy** `apps/full-house` to `apps/family` and set `"name": "family-app"` in its `package.json`. For a plainer start without 3D, copy the framework's [notes example](https://github.com/UseHousekey/housekey/tree/main/examples/apps/notes) and its module instead.
+2. **Name it.** In `public/manifest.webmanifest`, set the name, the colours, `housekey.id` (for example `family`), `housekey.permissions` (the minimum permission someone needs to use the app, for example your module's read permission) and the welcome text, and replace the icons and `join.png` (or remove `join` and `welcome` from the manifest, so the join and welcome pages don't show the house).
+3. **Register.** In `housekey.apps.json`, replace `apps/full-house/dist` with `apps/family/dist`. Run `npm install` once, so the new folder is linked; `npm run build` builds every app that has a `build` script.
 4. **Check** with `npm run dev`, then commit, including `package-lock.json`.
 
 The app can also set the greeting and image on the join page and the look of the public welcome page, or bring its own `join.html` and `welcome.html` templates; see [Join page](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#join-page).
 
-To drop the example, remove `notes` from `src/modules.ts`, its entry from `housekey.apps.json`, and the folders `apps/notes` and `modules/notes`, then run `npm install`. Removing a module leaves its tables in the database.
+To drop the example, remove `house` from `src/modules.ts`, its entry from `housekey.apps.json`, the folders `apps/full-house` and `modules/house`, and `seed.json` (or change it for your own permissions), then run `npm install`. Removing a module leaves its tables in the database.
 
 Apps whose build needs something other than Node, such as Blazor WebAssembly (.NET), must be published on your computer and the output committed, because the Cloudflare build has only Node. Exclude that folder from line-ending normalisation in `.gitattributes` (`apps/myapp-publish/** -text`), or the deployed files no longer match Blazor's integrity hashes, and don't publish into a folder named `dist`, which `.gitignore` excludes. The [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#blazor-webassembly) has the details.
 
@@ -272,9 +300,9 @@ With two or more apps, the admin section shows an app picker on each person's pa
 ## Phones
 
 - **Android (Chrome):** after joining, open the browser menu and choose **Install app** or **Add to Home screen**. The installed app stays signed in.
-- **iPhone and iPad (Safari):** after joining, tap **Share** (on newer iPhones it sits behind **•••**), then **Add to Home Screen**; keep **Open as Web App** on if it is shown, then tap **Add**. An app on the home screen doesn't share Safari's sign-in, so it opens on a welcome page with a field for a pairing code. Back in Safari, the app shows a pairing code (the notes example has a **Show a pairing code** button); type it into the installed app. Codes last 10 minutes and work once. Never read a pairing code out or send it to anyone.
+- **iPhone and iPad (Safari):** after joining, tap **Share** (on newer iPhones it sits behind **•••**), then **Add to Home Screen**; keep **Open as Web App** on if it is shown, then tap **Add**. An app on the home screen doesn't share Safari's sign-in, so it opens on a welcome page with a field for a pairing code. Back in Safari, the app shows a pairing code (in Full house: **Show a pairing code** in the menu); type it into the installed app. Codes last 10 minutes and work once. Never read a pairing code out or send it to anyone.
 
-  ![Pairing an iPhone in two steps: in Safari the app shows an eight-digit pairing code; the app on the home screen asks for that code](https://github.com/UseHousekey/housekey/raw/main/docs/images/pairing.webp)
+  ![Pairing an iPhone in two steps: in Safari, Full house shows an eight-digit pairing code; the app on the home screen asks for that code](https://github.com/UseHousekey/housekey/raw/main/docs/images/pairing.webp)
 - **Notifications:** when a module sends them, each person turns them on in the app on each device (the app decides where the switch is). They need HTTPS, which Housekey always has, and on iPhone and iPad the app on the home screen: Safari itself can't receive them. If someone said no to the question, they allow them again in the browser's site settings, or on iPhone in **Settings** → **Notifications** → the app. The admin section shows which devices receive notifications.
 - **Another device for the same person:** create a new invite link on their page. Devices that are already signed in stay signed in.
 - **Changing someone's app** (only with [several apps](#several-apps-advanced)): the installed app shows the new app the next time it opens. On iPhone the home-screen icon and name keep the old app's look until the person removes the icon and adds it again. On Android the icon may update after a day or so; if it doesn't, remove and re-install the app.

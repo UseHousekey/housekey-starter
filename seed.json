@@ -1,0 +1,10 @@
+{
+  "roles": [
+    { "name": "family", "permissions": ["house.ask"] }
+  ],
+  "people": [
+    { "name": "Alice", "roles": ["family"] },
+    { "name": "Bob", "roles": ["family"] },
+    { "name": "Grandma", "settings": { "simpleMode": true } }
+  ]
+}
