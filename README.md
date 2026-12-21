@@ -6,7 +6,7 @@ This is your own [Housekey](https://github.com/UseHousekey/housekey): a small we
 
 Housekey itself (the framework, its documentation and its security model) lives in [UseHousekey/housekey](https://github.com/UseHousekey/housekey). This repository holds only what is yours:
 
-- `src/modules.ts`: the modules to load, used by both entries, `src/worker.ts` (Cloudflare) and `src/server.ts` (Node and Docker);
+- `src/modules.ts`: the modules to load, read by both `src/worker.ts` (for Cloudflare) and `src/server.ts` (for Node and Docker);
 - `housekey.apps.json`: the app folder to include (usually one);
 - `apps/notes` and `modules/notes`: the example notes app and module, yours to change, rename or remove;
 - `wrangler.jsonc`: the Cloudflare settings; `Dockerfile` and `compose.example.yaml`: Docker;
@@ -28,7 +28,7 @@ You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a 
 6. **Invite the first person.** Open **People**, add a person, tick the "Family" role, and press **Create invite link**. Everyone gets the app automatically (out of the box: the example notes app); there is nothing to assign. Send the link. They open it on their phone and tap **Join**; their app opens. If a chat app opens the link in its own built-in browser, ask them to open it in Safari or Chrome instead; the join page says so too.
 7. **Install the app on the phone.** See [Phones](#phones).
 
-Every push to your repository's main branch rebuilds and redeploys Housekey (Cloudflare runs `npm run build`, then `npm run deploy`, which builds again and deploys). Database changes are applied automatically on the first request after a deploy.
+Every push to your repository's main branch rebuilds and redeploys Housekey (Cloudflare runs `npm run build`, then `npm run deploy`, which builds again and deploys). Database changes are applied automatically on the first request after a deploy. To change a file without installing anything, open it in your repository on GitHub, click the pencil (**Edit**), make the change and press **Commit changes**; GitLab has the same in its web editor.
 
 The admin is a person too and gets the same app. Give yourself a role on your own page (for example "Family") to use it; until then it says you have no access. To make the app simpler for someone, open their page, then **Advanced** → **Settings (JSON)**, and enter `{"simpleMode": true}`: the example notes app then shows larger text and fewer buttons. Settings are free-form JSON that your app reads; see [One app for everyone](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone).
 
@@ -58,6 +58,13 @@ The code stops working once setup is done. If too many wrong codes are tried (10
 ### If the deploy can't create the database
 
 The configuration deliberately has no `database_id`, so Cloudflare creates a fresh database on the first deploy (automatic creation is still in beta at Cloudflare). If your deploy fails with an error about the D1 database, create one yourself (dashboard: **Storage & databases**, **D1 SQL database**, **Create**, or `npx wrangler d1 create housekey`), copy its id and add it to the `d1_databases` entry in `wrangler.jsonc`: `{ "binding": "DB", "database_name": "housekey", "database_id": "<your id>" }`. If you gave the database another name in the deploy form, `database_name` must match it. Commit, and the next build uses it.
+
+### Without the Deploy button
+
+You can also put a repository you made yourself on Cloudflare: a copy made with **Use this template**, or a folder from `npm create @housekey` that you pushed to GitHub or GitLab.
+
+- **Connect the repository**, so that every push deploys, as with the button. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create**, then the option to import a repository, and pick yours. Set the build command to `npm run build` and the deploy command to `npm run deploy`, as the Deploy button does. A build that runs only `npx wrangler deploy` fails, because the files Housekey generates during the build are missing. There is no form for **SETUP_CODE**: either let Housekey generate one ([Finding the setup code](#finding-the-setup-code)), or add it under your Worker's **Settings** → **Variables and Secrets** as type **Secret** before you open the setup page. Then go on with step 2 of the [quick start](#quick-start). The dashboard's menu names change now and then; if they differ from these, look for the same settings.
+- **Deploy from your computer** (needs git and Node 22.19 or later): in a clone of your repository (or a folder from `npm create`), run `npm install`, then `npx wrangler login`, then `npm run deploy`. This creates the Worker and its database like the button does, but later changes only go live when you run `npm run deploy` again. To choose a setup code, run `npx wrangler secret put SETUP_CODE` after the first deploy and before you open the setup page.
 
 ## Run with Docker
 
@@ -142,7 +149,7 @@ To try the Compose setup locally, set `HOUSEKEY_DOMAIN=housekey.localhost` and `
 
 Your instance gets Housekey from npm: the `@housekey/*` packages in `package.json`, all with the same version. Versions below 1.0 count a new middle number (0.1 → 0.2) as a breaking change, which can need work on your side; a new last number (0.1.0 → 0.1.1) is a fix that needs nothing. The [changelog](https://github.com/UseHousekey/housekey/blob/main/CHANGELOG.md) says what changed in each version and, under "What you need to do", what to change in your copy. Database changes are applied automatically when the new version starts.
 
-**With the Dependabot pull request (nothing to install).** `.github/dependabot.yml` asks GitHub's Dependabot to look for new versions every week. Housekey's packages come together in one pull request; the CI workflow (`.github/workflows/ci.yml`) then shows on the pull request whether your instance still type-checks, passes its tests and builds. Read the changelog, and merge only after the CI check is green: on Cloudflare, the merge deploys the new version. A green check shows that the update works, not that it is safe; that is why updates are offered only a week after their release, so a broken or hijacked release is usually withdrawn before it reaches you. For a Housekey fix sooner, use `npm run update-housekey` (below). Other dependencies (wrangler, TypeScript, ...) come in a second pull request.
+**With the Dependabot pull request (nothing to install).** `.github/dependabot.yml` asks GitHub's Dependabot to look for new versions every week. Housekey's packages come together in one pull request; the CI workflow (`.github/workflows/ci.yml`) then shows on the pull request whether your instance still type-checks, passes its tests and builds. Read the changelog, and merge only after the CI check is green. On Cloudflare with a connected repository, the merge deploys the new version; if you deploy from your computer, pull the merge and run `npm run deploy`. A green check shows that the update works, not that it is safe; that is why updates are offered only a week after their release, so a broken or hijacked release is usually withdrawn before it reaches you. For a Housekey fix sooner, use `npm run update-housekey` (below). Other dependencies (wrangler, TypeScript, ...) come in a second pull request.
 
 In your Worker's **Settings** → **Build** → **Branch control**, keep preview builds (builds of branches other than `main`) turned off. Dependabot's pull requests are branches of your own repository; a preview build would run the updated packages with Cloudflare's build token, which can deploy, before you have read or merged the update.
 
@@ -172,7 +179,10 @@ Going back to the previous version works: the database stays usable by the relea
 
 Build one app. It shows or hides pages per person based on their permissions, and adapts its look with their settings. The [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone) shows the pattern, and the example notes app does it on a small scale. An app is a folder of static files with an `index.html` and a standard web app manifest, whose `"housekey"` member holds Housekey's own fields (the app id and the minimum permissions someone needs to use it). Server logic goes in modules: TypeScript packages that add API routes, database tables and permissions.
 
-To work on your copy you need git and Node 22.19 or later. Without a repository yet, `npm create @housekey@latest my-housekey` downloads this starter, for the newest Housekey version, into a new folder `my-housekey` and offers to run `npm install` and `git init` there; then `cd my-housekey` and go on with the last two commands below. Push that folder to a new GitHub or GitLab repository when you want Cloudflare to build it. With a repository, clone it:
+To work on your copy you need git and Node 22.19 or later.
+
+- **No repository yet?** `npm create @housekey@latest my-housekey` puts this starter, for the newest Housekey version, in a new folder `my-housekey` and offers to run `npm install` and `git init` there. Then `cd my-housekey`, run `npm install` if you didn't let it, and go on with the last two commands below. When you want Cloudflare to build it, push the folder to a new GitHub or GitLab repository ([Without the Deploy button](#without-the-deploy-button)). Its options, and what to do behind a proxy, are in the [`@housekey/create` README](https://github.com/UseHousekey/housekey/blob/main/packages/create/README.md).
+- **Already have a repository?** Clone it and install:
 
 ```sh
 git clone https://github.com/<you>/<your-copy>
@@ -183,6 +193,8 @@ npm run dev              # builds and starts wrangler dev on http://localhost:87
 ```
 
 Open one of the printed invite links and press **Join**; the notes app opens. Alice and Bob can write notes; Grandma can only read hers and has simple mode on. `seed:local` marks setup as complete, so a seeded database has no admin. To try the setup flow and the admin section, start from an empty local database: `npm run dev` without seeding, open http://localhost:8787, and enter the setup code printed in the wrangler output (or set `SETUP_CODE` of at least 12 characters in `.dev.vars`, see `.dev.vars.example`). Chrome DevTools can emulate a passkey under **WebAuthn**. To reset, delete `.wrangler/state`.
+
+Two messages look like errors but aren't: `npm install` may say that some packages (esbuild, workerd) have install scripts "not yet covered by allowScripts", and `npm test` prints `ExperimentalWarning` lines about Web Crypto. Both are expected.
 
 `npm test` runs the modules' tests, `npm run typecheck` checks the types, `npm run build` builds everything for Cloudflare and `npm run build:node` for Node and Docker.
 
@@ -198,10 +210,15 @@ For example a module `chores`, starting from the notes module:
    // ...
    export const modules = [notes, chores];
    ```
-4. **Secrets.** A module that needs an access token or another secret value declares it, for example `CHORES_API_TOKEN`. On Cloudflare, set it with `npx wrangler secret put CHORES_API_TOKEN` or in the dashboard as a secret; with Docker, add it to `compose.yaml` and `.env` as the commented `LIGHT_HA_TOKEN` line shows. For `npm run dev`, put it in `.dev.vars`. Add the name without a value to `.dev.vars.example`, so the next person knows to set it. The admin section shows which secrets are set. See [Secrets](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#secrets).
+4. **Secrets.** A module that needs an access token or another secret value declares it, for example `CHORES_API_TOKEN`. On Cloudflare, set it with `npx wrangler secret put CHORES_API_TOKEN` or in the dashboard as a secret; with Docker, add it to `compose.yaml` and `.env` as the commented `LIGHT_HA_TOKEN` line shows. For `npm run dev`, put it in `.dev.vars`. Add the name without a value to `.dev.vars.example`, so the next person knows to set it, and a description under `cloudflare.bindings` in `package.json`, which the Deploy form shows next to it. The admin section shows which secrets are set. See [Secrets](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#secrets).
 5. **Check** with `npm test`, `npm run build`, then commit, including `package-lock.json`, so the deploy build installs the versions you tested.
 
-Give the new permissions to a role in the admin section, and the app can use the module's routes under `/api/chores/`. A module can also run as its own service, in any language or on a computer at home; see [Remote modules](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#remote-modules). The [module contract](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md) has the rules for routes, tables and migrations.
+Give the new permissions to a role in the admin section, and the app can use the module's routes under `/api/chores/`. The [module contract](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md) has the rules for routes, tables and migrations.
+
+Other kinds of modules:
+
+- **A remote module** runs as its own service, in any language or on a computer at home; see [Remote modules](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#remote-modules), and [`examples/services/hello`](https://github.com/UseHousekey/housekey/tree/main/examples/services/hello) for a small example service. It is only a declaration, so it needs no workspace: a single file such as `modules/lights.ts`, imported in `src/modules.ts` with `import { lights } from '../modules/lights';`.
+- **A module someone else wrote** can come from npm or a git repository; see [A module in its own repository](https://github.com/UseHousekey/housekey/blob/main/docs/module-contract.md#a-module-in-its-own-repository). It runs as your server, so install only modules whose author you trust.
 
 ### Your own app
 
@@ -209,6 +226,8 @@ Give the new permissions to a role in the admin section, and the app can use the
 2. **Name it.** In `public/manifest.webmanifest`, set the name, the colours, `housekey.id` (for example `family`), `housekey.permissions` (the minimum permission someone needs to use the app, for example your module's read permission) and the welcome text, and replace the icons.
 3. **Register.** In `housekey.apps.json`, replace `apps/notes/dist` with `apps/family/dist`. Run `npm install` once, so the new folder is linked; `npm run build` builds every app that has a `build` script.
 4. **Check** with `npm run dev`, then commit, including `package-lock.json`.
+
+The app can also set the greeting and image on the join page and the look of the public welcome page, or bring its own `join.html` and `welcome.html` templates; see [Join page](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#join-page).
 
 To drop the example, remove `notes` from `src/modules.ts`, its entry from `housekey.apps.json`, and the folders `apps/notes` and `modules/notes`, then run `npm install`. Removing a module leaves its tables in the database.
 
@@ -254,7 +273,7 @@ While setup is open, nobody can use the apps, so finish it soon. Avoid the locko
 
 ## Security
 
-- **Your repository is your server.** Whoever can push to its main branch changes the code that runs your instance. Keep write access to yourself, protect the main branch, and when Cloudflare asks for access to GitHub or GitLab, grant it for this repository only. Keep Cloudflare's preview builds off (see [Updating](#updating)), so no branch runs with a token that can deploy. Read what an update changes before you merge it. Your copy may be public, so never commit secrets; `.dev.vars` and `.env` files are ignored by git for that reason.
+- **Your repository is your server.** Whoever can push to its main branch changes the code that runs your instance. Keep write access to yourself, protect the main branch, and when Cloudflare asks for access to GitHub or GitLab, grant it for this repository only. Keep Cloudflare's preview builds off (see [Updating](#updating)), so no branch runs with a token that can deploy. Read what an update changes before you merge it. Your copy may be public, so never commit secrets; `.dev.vars` and `.env` files are ignored by git for that reason. An `.npmrc` file is not ignored, because it can hold harmless settings: never put a token in it.
 - **Your Cloudflare account or machine is your data.** Anyone with access to your Cloudflare account, or to the Docker machine and its `housekey-data` volume, can read the database and take over the instance. Protect the account with two-factor authentication and keep backups as private as the machine.
 - **Modules and apps are trusted code.** Modules run with full database access; app folders are public, so never put secrets or personal data in an app.
 
