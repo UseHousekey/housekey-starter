@@ -172,7 +172,7 @@ Going back to the previous version works: the database stays usable by the relea
 
 Build one app. It shows or hides pages per person based on their permissions, and adapts its look with their settings. The [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone) shows the pattern, and the example notes app does it on a small scale. An app is a folder of static files with an `index.html` and a standard web app manifest, whose `"housekey"` member holds Housekey's own fields (the app id and the minimum permissions someone needs to use it). Server logic goes in modules: TypeScript packages that add API routes, database tables and permissions.
 
-To work on your copy you need git and Node 22.19 or later:
+To work on your copy you need git and Node 22.19 or later. Without a repository yet, `npm create @housekey@latest my-housekey` downloads this starter, for the newest Housekey version, into a new folder `my-housekey` and offers to run `npm install` and `git init` there; then `cd my-housekey` and go on with the last two commands below. Push that folder to a new GitHub or GitLab repository when you want Cloudflare to build it. With a repository, clone it:
 
 ```sh
 git clone https://github.com/<you>/<your-copy>
