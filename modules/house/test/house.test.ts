@@ -126,8 +126,10 @@ describe('house module', () => {
     socket.subscribe(CHANGES);
     await hello(alice);
     await hello(alice);
-    await state(alice.token, 'PUT', '/window', { thing: 'cake', light: 'rose' });
-    await state(alice.token, 'PUT', '/window', { thing: 'cake', light: 'rose' });
+    // The starting window comes from the person's random id, so pick a thing it can't already have.
+    const thing = find(await state(alice.token), 'Alice').thing === 'cake' ? 'lamp' : 'cake';
+    await state(alice.token, 'PUT', '/window', { thing, light: 'rose' });
+    await state(alice.token, 'PUT', '/window', { thing, light: 'rose' });
     const { day } = await state(alice.token);
     await state(alice.token, 'PUT', '/answer', { text: 'Pancakes', day });
     const event = { topic: CHANGES, data: { id: alice.personId } };
