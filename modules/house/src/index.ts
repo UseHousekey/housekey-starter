@@ -70,6 +70,12 @@ export interface HouseState {
   answers: { id: string; text: string }[] | null;
 }
 
+/** The answer to asking today's question. */
+export interface AskedState extends HouseState {
+  /** Whether the others were told; only the first question of a day is announced. */
+  announced: boolean;
+}
+
 const TEXTS = {
   en: {
     joined: (name: string) => `${name} joined`,
@@ -382,7 +388,8 @@ CREATE TABLE house_meta (
         .onConflictDoUpdate({ target: meta.key, set: { value: day }, setWhere: ne(meta.value, day) })
         .returning({ key: meta.key });
       if (first) c.waitUntil(announceQuestion(c, day, questionTtl(now, zone), c.person.id));
-      return c.json(await readHouse(c, day));
+      const asked: AskedState = { ...(await readHouse(c, day)), announced: first !== undefined };
+      return c.json(asked);
     });
   },
 });

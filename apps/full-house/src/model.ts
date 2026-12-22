@@ -22,6 +22,11 @@ export interface HouseState {
   answers: { id: string; text: string }[] | null;
 }
 
+/** What asking today's question answers: the house, and whether the others were told. */
+export interface AskedState extends HouseState {
+  announced: boolean;
+}
+
 export type Phase = 'dawn' | 'day' | 'dusk' | 'night';
 
 export function phaseAt(hour: number): Phase {

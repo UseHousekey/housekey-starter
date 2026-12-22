@@ -1,7 +1,7 @@
 // Tests for the EXAMPLE house module behind Full house, against an in-memory Housekey instance.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi, cookieHeader, joinAs, makeAdmin, makeCore, ORIGIN, type TestCore, type TestPerson } from '@housekey/testing';
-import { CHANGES, dayAt, house, MAX_ANSWER, secondsToMidnight, type HouseState } from '../src/index';
+import { CHANGES, dayAt, house, MAX_ANSWER, secondsToMidnight, type AskedState, type HouseState } from '../src/index';
 
 let core: TestCore;
 let alice: TestPerson;
@@ -43,6 +43,7 @@ async function state(token: string, method = 'GET', path = '', body?: unknown): 
 }
 
 const hello = (person: TestPerson, locale = 'en') => state(person.token, 'POST', '/hello', { locale });
+const asked = async (token: string, text: string) => (await state(token, 'PUT', '/question', { text })) as AskedState;
 const find = (s: HouseState, name: string) => s.people.find((p) => p.name === name)!;
 
 describe('house module', () => {
@@ -192,7 +193,7 @@ describe('house module', () => {
     expect(await bobPhone.received()).toEqual([expect.objectContaining({ title: 'Today’s question is up', tag: 'house.question' })]);
   });
 
-  it('announces an own question once a day, and only until midnight', async () => {
+  it('announces an own question once a day, only until midnight, and tells the asker whether it did', async () => {
     await start('Europe/Amsterdam');
     // 22:30 in Amsterdam.
     moveClock(Date.UTC(2026, 0, 1, 21, 30) - core.clock.now);
@@ -201,14 +202,14 @@ describe('house module', () => {
     await hello(bob);
     const bobPhone = await core.push.subscribe(bob);
     const admin = await makeAdmin(core);
-    await state(admin.token, 'PUT', '/question', { text: 'Tea or coffee?' });
-    await state(admin.token, 'PUT', '/question', { text: 'Tea or coffee? Or juice?' });
+    expect(await asked(admin.token, 'Tea or coffee?')).toMatchObject({ question: 'Tea or coffee?', announced: true });
+    expect(await asked(admin.token, 'Tea or coffee? Or juice?')).toMatchObject({ question: 'Tea or coffee? Or juice?', announced: false });
     expect(await bobPhone.received()).toEqual([expect.objectContaining({ tag: 'house.question' })]);
     const sent = core.notified.filter((n) => n.notification.tag === 'house.question');
     expect(sent.map((n) => n.notification.ttl)).toEqual([90 * 60]);
     moveClock(2 * 3600_000);
     await core.jobs.tick();
-    await state(admin.token, 'PUT', '/question', { text: 'A new day, a new question?' });
+    expect((await asked(admin.token, 'A new day, a new question?')).announced).toBe(true);
     expect(await bobPhone.received()).toHaveLength(2);
   });
 

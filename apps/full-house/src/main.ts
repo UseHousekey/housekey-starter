@@ -5,7 +5,7 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import { api, can, HousekeyError, install, live, me, onAppChange, pairing, push, signOut, type Me } from '@housekey/client';
 import { list, locale, setLocale, t, type Key } from './i18n';
-import { CHANGES, LIGHTS, phaseAt, THINGS, type HouseState, type Light, type Neighbour, type Phase, type Thing } from './model';
+import { CHANGES, LIGHTS, phaseAt, THINGS, type AskedState, type HouseState, type Light, type Neighbour, type Phase, type Thing } from './model';
 import { questionFor } from './questions';
 import type { HouseScene } from './scene';
 import './style.css';
@@ -62,13 +62,13 @@ function showToast(text: string) {
   toast.dataset.timer = String(setTimeout(() => toast.classList.remove('show'), 4200));
 }
 
-/** Sends a change and shows the house the server answers with. */
-async function change(path: string, json: unknown): Promise<boolean> {
+/** Sends a change and shows the house the server answers with; null when it failed. */
+async function change<T extends HouseState = HouseState>(path: string, json: unknown): Promise<T | null> {
   try {
-    const next = await api<HouseState>('house', path, { method: 'PUT', json });
+    const next = await api<T>('house', path, { method: 'PUT', json });
     notice = null;
     update(next);
-    return true;
+    return next;
   } catch (err) {
     if (err instanceof HousekeyError && err.code === 'day_changed') {
       notice = 'newDay';
@@ -77,7 +77,7 @@ async function change(path: string, json: unknown): Promise<boolean> {
       notice = errorKey(err);
       render();
     }
-    return false;
+    return null;
   }
 }
 
@@ -326,10 +326,12 @@ function askForm() {
   const form = el('form', 'ask', caption, field, el('p', 'muted', t('askHint')), el('button', 'primary', t('askButton')));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (field.value.trim() && (await change('/question', { text: field.value }))) {
+    const asked = field.value.trim() ? await change<AskedState>('/question', { text: field.value }) : null;
+    if (asked) {
       editing = false;
       sheet.close();
       focus(null);
+      showToast(t(asked.announced ? 'askAnnounced' : 'askChanged'));
     }
   });
   return form;

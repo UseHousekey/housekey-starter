@@ -62,7 +62,7 @@ If the setup page answers *not found* before you finished setup, someone else co
 
 ### If the deploy can't create the database
 
-The configuration deliberately has no `database_id`, so Cloudflare creates a fresh database on the first deploy (automatic creation is still in beta at Cloudflare). If your deploy fails with an error about the D1 database, create one yourself (dashboard: **Storage & databases**, **D1 SQL database**, **Create**, or `npx wrangler d1 create housekey`), copy its id and add it to the `d1_databases` entry in `wrangler.jsonc`: `{ "binding": "DB", "database_name": "housekey", "database_id": "<your id>" }`. If you gave the database another name in the deploy form, `database_name` must match it. Commit, and the next build uses it.
+The configuration ships without a `database_id`, so Cloudflare creates a fresh database on the first deploy (automatic creation is still in beta at Cloudflare). If your deploy fails with an error about the D1 database, create one yourself (dashboard: **Storage & databases**, **D1 SQL database**, **Create**, or `npx wrangler d1 create housekey`), copy its id and add it to the `d1_databases` entry in `wrangler.jsonc`: `{ "binding": "DB", "database_name": "housekey", "database_id": "<your id>" }`. If you gave the database another name in the deploy form, `database_name` must match it. Commit, and the next build uses it.
 
 ### Without the Deploy button
 
@@ -71,6 +71,26 @@ You can also put a repository you made yourself on Cloudflare: a copy made with 
 - **Connect the repository**, so that every push deploys, as with the button. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create**, then the option to import a repository, and pick yours. Set the build command to `npm run build` and the deploy command to `npm run deploy`, as the Deploy button does. A build that runs only `npx wrangler deploy` fails, because the files Housekey generates during the build are missing. There is no form for **SETUP_CODE**: either let Housekey generate one ([Finding the setup code](#finding-the-setup-code)), or add it under your Worker's **Settings** → **Variables and Secrets** as type **Secret** before you open the setup page. Then go on with step 2 of the [quick start](#quick-start). The dashboard's menu names change now and then; if they differ from these, look for the same settings.
 - **Deploy from your computer** (needs git and Node 22.19 or later): in a clone of your repository (or a folder from `npm create`), run `npm install`, then `npx wrangler login`, then `npm run deploy`. This creates the Worker and its database like the button does, but later changes only go live when you run `npm run deploy` again. To choose a setup code, run `npx wrangler secret put SETUP_CODE` after the first deploy and before you open the setup page.
 
+### Backups on Cloudflare
+
+Cloudflare keeps the history of your D1 database itself, so there is nothing to set up. Run the commands below in a clone of your repository (or your `npm create` folder) after `npm install` and `npx wrangler login`. They use the database name `housekey`; if you chose another name in the deploy form, use that.
+
+**Time Travel** restores the database to any minute of the last 7 days on the Workers Free plan, or 30 days on Workers Paid. Pick the moment before things went wrong, in UTC, and restore it:
+
+```sh
+npx wrangler d1 time-travel restore housekey --timestamp=2026-03-14T08:30:00Z
+```
+
+A restore replaces all live data in place, for everyone: answers, people and devices added since that moment are gone, and devices that joined later are signed out. The other way round, devices you signed out, people you disabled and invites you cancelled since that moment are back: do that again in the admin section after the restore. A restore can itself be undone: its output shows the previous bookmark, and `npx wrangler d1 time-travel restore housekey --bookmark=<that bookmark>` brings the database back to how it was just before. `npx wrangler d1 time-travel info housekey --timestamp=<moment>` shows the bookmark of a moment without changing anything.
+
+**A copy on your computer**, for longer than Time Travel reaches:
+
+```sh
+npx wrangler d1 export housekey --remote --output=housekey.sql
+```
+
+The export briefly holds up other requests to the database. Like a Docker backup, it contains everyone's sessions and data: keep it private. To use it, import it into a new, empty database with `npx wrangler d1 execute <new database> --remote --file=housekey.sql`, and point the `d1_databases` entry in `wrangler.jsonc` at that database (see [If the deploy can't create the database](#if-the-deploy-cant-create-the-database)). As with Time Travel, devices signed out, people disabled and invites cancelled after the export are back: do that again.
+
 ## Full house
 
 The app this starter comes with. Every person in your Housekey has a window in one 3D house, with their name under it, and their light comes on when they join. It shows what Housekey does: invites, names, live updates and one app that adapts to each person.
@@ -78,7 +98,7 @@ The app this starter comes with. Every person in your Housekey has a window in o
 - **Windows:** everyone chooses what stands in their window (a lamp, a plant, a cat …) and the colour of their light. The house grows with the number of people, up to 49 windows; the menu lists everyone.
 - **A question a day:** you see the others' answers after giving yours. Answers are kept for one day. The admin, or someone with the permission **Ask today’s question** (`house.ask`), can replace today's question with their own.
 - **Live:** when someone joins, decorates or answers, open apps show it at once.
-- **Notifications, if people want them:** in the menu, each person can turn on notifications on their device for when someone joins and when today's question is up (at 09:00, or when someone asks their own question; that one only once a day). On iPhone and iPad that works in the app on the home screen.
+- **Notifications, if people want them:** in the menu, each person can turn on notifications on their device for when someone joins and when today's question is up (at 09:00, or when someone asks their own question; that one only once a day, and the person asking sees whether it went out). On iPhone and iPad that works in the app on the home screen.
 - **No tracking feel:** everyone sees everyone's name and whether they were here today, never when or for how long.
 - **Simple mode** (`{"simpleMode": true}` in a person's settings): large text and one large button to answer. No menu: no notifications switch and no sign-out.
 - **The day** follows the instance time zone (see **Scheduled jobs** under [Your own apps and modules](#your-own-apps-and-modules) for how to change it); a new question starts at midnight.
@@ -154,9 +174,9 @@ docker compose run --rm --no-deps -u root -v "$PWD/housekey-backup.db:/restore.d
 docker compose start housekey
 ```
 
-Removing the old `-wal` and `-shm` files matters: SQLite would otherwise apply them to the restored file. On a new machine, use the same `HOUSEKEY_DOMAIN`: passkeys and sign-ins belong to it.
+Removing the old `-wal` and `-shm` files matters: SQLite would otherwise apply them to the restored file. On a new machine, use the same `HOUSEKEY_DOMAIN`: passkeys and sign-ins belong to it. Devices you signed out, people you disabled and invites you cancelled after the backup are back: do that again in the admin section.
 
-On Cloudflare, D1 keeps its own history: **Time Travel** restores the database to an earlier point in time (how far back depends on your plan), and `npx wrangler d1 export housekey --remote --output housekey.sql` writes a copy to your computer.
+On Cloudflare, see [Backups on Cloudflare](#backups-on-cloudflare).
 
 ### Without Docker
 
