@@ -35,7 +35,7 @@ Every push to your repository's main branch rebuilds and redeploys Housekey (Clo
 
 To make the app simpler for someone, open their page, then **Advanced** → **Settings (JSON)**, and enter `{"simpleMode": true}`: Full house then shows larger text and one large button to answer. Settings are free-form JSON that your app reads; see [One app for everyone](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone).
 
-When someone leaves the household, open their page and press **Disable**: their devices are signed out at once, and you can enable them again later. To remove them for good, for example when they ask for it, press **Delete** on the page of the disabled person and confirm with your passkey. Their devices, invites, answers and window in Full house go with them; the audit log keeps its entries, showing them as a deleted person. Backups made before still contain them.
+When someone leaves the household, open their page and press **Disable**: their devices are signed out at once, and you can enable them again later. To remove them for good, for example when they ask for it, press **Delete** on the page of the disabled person and confirm with your passkey. Their devices, invites, answers and window in Full house go with them; **Activity** in the admin section keeps its entries, showing them as a deleted person. Backups made before still contain them.
 
 ### Choose your address before setup
 
@@ -338,7 +338,7 @@ Full house invites everyone once on a phone or tablet, full screen, to add it to
 
 ### Signed out on every device
 
-A new phone, a lost laptop or cleared browser data signs you out, but your passkey usually stays with you: iCloud Keychain, Google Password Manager and most password managers keep it on your other devices too. Open `/admin/` on your Housekey address, or the **Admin? Sign in with your passkey** link at the bottom of the welcome page, and press **Sign in with your passkey**. Your browser offers the passkey; confirm with your face, fingerprint or PIN, confirm once more, and the admin section opens. The device appears under **Devices** and the sign-in in the audit log.
+A new phone, a lost laptop or cleared browser data signs you out, but your passkey usually stays with you: iCloud Keychain, Google Password Manager and most password managers keep it on your other devices too. Open `/admin/` on your Housekey address, or the **Admin? Sign in with your passkey** link at the bottom of the welcome page, and press **Sign in with your passkey**. Your browser offers the passkey; confirm with your face, fingerprint or PIN, confirm once more, and the admin section opens. The device appears under **Devices** and the sign-in under **Activity**.
 
 Only the passkeys of the person who is the admin now work there, and only once setup is finished. Keep the admin passkey to yourself: anyone who has it, for example through a shared password group or family vault, can sign in as the admin.
 
