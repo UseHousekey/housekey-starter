@@ -29,11 +29,13 @@ You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a 
 7. **They join.** They open the link on their phone and tap **Join**; the app opens, and their window lights up in your house too. If a chat app opens the link in its own built-in browser, they should open it in Safari or Chrome instead; the join page says so too.
 
    <img src="https://github.com/UseHousekey/housekey/raw/main/docs/images/join-phone.webp" width="240" alt="The join page on a phone: the Full house icon and name, a picture of the house, &quot;Your window is ready, Grandma. Join, and your light comes on.&quot;, a short explanation and a Join button">
-8. **Add the app to the home screen.** On Android: browser menu → **Install app**. On iPhone: **Share** → **Add to Home Screen**, then a pairing code signs the app in once. See [Phones](#phones).
+8. **Add the app to the home screen.** Full house offers it when it first opens (on Android from the next start), and in its menu. By hand on Android: browser menu → **Install app**. On iPhone: **Share** → **Add to Home Screen**, then a pairing code signs the app in once. See [Phones](#phones).
 
 Every push to your repository's main branch rebuilds and redeploys Housekey (Cloudflare runs `npm run build`, then `npm run deploy`, which builds again and deploys). Database changes are applied automatically on the first request after a deploy. To change a file without installing anything, open it in your repository on GitHub, click the pencil (**Edit**), make the change and press **Commit changes**; GitLab has the same in its web editor.
 
 To make the app simpler for someone, open their page, then **Advanced** → **Settings (JSON)**, and enter `{"simpleMode": true}`: Full house then shows larger text and one large button to answer. Settings are free-form JSON that your app reads; see [One app for everyone](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone).
+
+When someone leaves the household, open their page and press **Disable**: their devices are signed out at once, and you can enable them again later. To remove them for good, for example when they ask for it, press **Delete** on the page of the disabled person and confirm with your passkey. Their devices, invites, answers and window in Full house go with them; the audit log keeps its entries, showing them as a deleted person. Backups made before still contain them.
 
 ### Choose your address before setup
 
@@ -81,7 +83,7 @@ Cloudflare keeps the history of your D1 database itself, so there is nothing to 
 npx wrangler d1 time-travel restore housekey --timestamp=2026-03-14T08:30:00Z
 ```
 
-A restore replaces all live data in place, for everyone: answers, people and devices added since that moment are gone, and devices that joined later are signed out. The other way round, devices you signed out, people you disabled and invites you cancelled since that moment are back: do that again in the admin section after the restore. A restore can itself be undone: its output shows the previous bookmark, and `npx wrangler d1 time-travel restore housekey --bookmark=<that bookmark>` brings the database back to how it was just before. `npx wrangler d1 time-travel info housekey --timestamp=<moment>` shows the bookmark of a moment without changing anything.
+A restore replaces all live data in place, for everyone: answers, people and devices added since that moment are gone, and devices that joined later are signed out. The other way round, devices you signed out, people you disabled or deleted and invites you cancelled since that moment are back: do that again in the admin section after the restore. A restore can itself be undone: its output shows the previous bookmark, and `npx wrangler d1 time-travel restore housekey --bookmark=<that bookmark>` brings the database back to how it was just before. `npx wrangler d1 time-travel info housekey --timestamp=<moment>` shows the bookmark of a moment without changing anything.
 
 **A copy on your computer**, for longer than Time Travel reaches:
 
@@ -89,7 +91,7 @@ A restore replaces all live data in place, for everyone: answers, people and dev
 npx wrangler d1 export housekey --remote --output=housekey.sql
 ```
 
-The export briefly holds up other requests to the database. Like a Docker backup, it contains everyone's sessions and data: keep it private. To use it, import it into a new, empty database with `npx wrangler d1 execute <new database> --remote --file=housekey.sql`, and point the `d1_databases` entry in `wrangler.jsonc` at that database (see [If the deploy can't create the database](#if-the-deploy-cant-create-the-database)). As with Time Travel, devices signed out, people disabled and invites cancelled after the export are back: do that again.
+The export briefly holds up other requests to the database. Like a Docker backup, it contains everyone's sessions and data: keep it private. To use it, import it into a new, empty database with `npx wrangler d1 execute <new database> --remote --file=housekey.sql`, and point the `d1_databases` entry in `wrangler.jsonc` at that database (see [If the deploy can't create the database](#if-the-deploy-cant-create-the-database)). As with Time Travel, devices signed out, people disabled or deleted and invites cancelled after the export are back: do that again.
 
 ## Full house
 
@@ -174,7 +176,7 @@ docker compose run --rm --no-deps -u root -v "$PWD/housekey-backup.db:/restore.d
 docker compose start housekey
 ```
 
-Removing the old `-wal` and `-shm` files matters: SQLite would otherwise apply them to the restored file. On a new machine, use the same `HOUSEKEY_DOMAIN`: passkeys and sign-ins belong to it. Devices you signed out, people you disabled and invites you cancelled after the backup are back: do that again in the admin section.
+Removing the old `-wal` and `-shm` files matters: SQLite would otherwise apply them to the restored file. On a new machine, use the same `HOUSEKEY_DOMAIN`: passkeys and sign-ins belong to it. Devices you signed out, people you disabled or deleted and invites you cancelled after the backup are back: do that again in the admin section.
 
 On Cloudflare, see [Backups on Cloudflare](#backups-on-cloudflare).
 
@@ -318,6 +320,8 @@ Most households are best served by one app that adapts to each person through pe
 With two or more apps, the admin section shows an app picker on each person's page; people without an assigned app get the default app. Without `"defaultApp"` they see a "no app yet" page until the admin assigns one. Once a default exists there is no "no app" choice: everyone gets an app. To keep someone out, disable them or give them no permissions. With a single app, `"defaultApp"` isn't needed and the picker stays hidden.
 
 ## Phones
+
+Full house invites everyone once on a phone or tablet, full screen, to add it to the home screen (**Add to home screen**, or **Use in browser** to skip), and keeps the option in its menu while the browser can still add it (on a computer only there, as **Install app**). On Android the button opens the browser's own install dialog; on iPhone and iPad it shows the steps below. Your own apps get the same from `install` in the toolkit (see the [app contract](https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#adding-the-app-to-the-home-screen)).
 
 - **Android (Chrome):** after joining, open the browser menu and choose **Install app** or **Add to Home screen**. The installed app stays signed in.
 - **iPhone and iPad (Safari):** after joining, tap **Share** (on newer iPhones it sits behind **•••**), then **Add to Home Screen**; keep **Open as Web App** on if it is shown, then tap **Add**. An app on the home screen doesn't share Safari's sign-in, so it opens on a welcome page with a field for a pairing code. Back in Safari, the app shows a pairing code (in Full house: **Show a pairing code** in the menu); type it into the installed app. Codes last 10 minutes and work once. Never read a pairing code out or send it to anyone.

@@ -343,6 +343,68 @@ function pairingHint(): Child[] {
   return [el('p', '', t('pairHint')), button(t('pair'), () => (sheet.close(), pairing.show().catch(showError)), 'quiet')];
 }
 
+const installable = () => ['prompt', 'instructions'].includes(install.can());
+
+/** Must run straight from a tap: the browser's own dialog refuses to open otherwise. */
+function addToHomeScreen() {
+  if (install.can() === 'prompt') install.prompt().catch(showError);
+  else void install.showSteps();
+}
+
+/** Remembers per browser that the invitation was shown, so it never comes back. */
+const INVITED = 'fullhouse.installInvite';
+/** A browser that offers installing a little late may still bring up the invitation this long after start, not later. */
+const INVITE_WINDOW_MS = 5000;
+
+function invited(): boolean {
+  try {
+    return localStorage.getItem(INVITED) !== null;
+  } catch {
+    // Without storage it can't be remembered, so it isn't shown at all rather than on every start.
+    return true;
+  }
+}
+
+const desktop = () => install.platform() === 'desktop';
+
+/** Once per browser, full screen: the app is meant to live on a phone's home screen, so not on computers. */
+function inviteToInstall() {
+  if (readOnly() || desktop() || !installable() || invited() || sheet.open || document.activeElement?.id === 'answer') return;
+  try {
+    localStorage.setItem(INVITED, new Date().toISOString());
+  } catch {
+    return;
+  }
+  const heading = el('h2', '', t('install.heading'));
+  heading.id = 'invitation-heading';
+  const invitation = el('dialog', 'invitation');
+  invitation.append(
+    el('div', 'glow'),
+    heading,
+    el('p', '', t('install.why')),
+    button(t('install.button'), () => (invitation.close(), addToHomeScreen())),
+    button(t('install.browser'), () => invitation.close(), 'link'),
+  );
+  invitation.setAttribute('aria-labelledby', heading.id);
+  const stop = install.onChange(() => installable() || invitation.close());
+  invitation.addEventListener('close', () => (stop(), invitation.remove()));
+  document.body.append(invitation);
+  invitation.showModal();
+}
+
+function installSection(): HTMLElement {
+  const section = el(
+    'section',
+    'install',
+    el('p', '', t(desktop() ? 'install.desktopHint' : 'install.hint')),
+    button(t(desktop() ? 'install.desktop' : 'install.button'), () => (sheet.close(), addToHomeScreen())),
+  );
+  const show = () => (section.hidden = !installable());
+  show();
+  sheet.addEventListener('close', install.onChange(show), { once: true });
+  return section;
+}
+
 /**
  * The switch for notifications on this device: off until the person turns it on, and only in the
  * menu, so it never asks by itself. On iPhone they work only in the app on the home screen.
@@ -395,6 +457,7 @@ function openMenu() {
     people,
     isOwner() && link(t('admin'), '/admin/', 'quiet'),
     canAsk && askForm(),
+    !readOnly() && installSection(),
     !readOnly() && notificationsSection(),
     isOwner() && el('section', 'prompts', el('h3', '', t('makeYours')), el('p', '', t('makeYoursIntro')), el('div', 'cards', promptCard('look'), promptCard('questions'), promptCard('things'), promptCard('page'), promptCard('new'))),
     ...pairingHint(),
@@ -556,6 +619,8 @@ async function start() {
   });
   keepUpToDate();
   document.body.dataset.ready = 'true';
+  inviteToInstall();
+  setTimeout(install.onChange(inviteToInstall), INVITE_WINDOW_MS);
   await loadScene();
 }
 

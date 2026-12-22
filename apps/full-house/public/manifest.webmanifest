@@ -10,6 +10,7 @@
   "background_color": "#f5f7fd",
   "housekey": {
     "id": "full-house",
+    "install": "own",
     "join": {
       "text": {
         "en": "Your window is ready, {name}. Join, and your light comes on.",

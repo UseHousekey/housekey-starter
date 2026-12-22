@@ -249,3 +249,35 @@ blockquote { width: 100%; font-size: 19px; }
 .notifications { border-top: 1px solid #d3dbf1; padding-top: 18px; width: 100%; }
 .switch { display: flex; align-items: center; gap: 12px; min-height: 46px; font-weight: 700; cursor: pointer; }
 .switch input { width: 24px; height: 24px; margin: 0; accent-color: var(--blue); flex: none; }
+#sheet [hidden] { display: none; }
+.install { border-top: 1px solid #d3dbf1; padding-top: 18px; width: 100%; }
+
+.invitation {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: calc(32px + env(safe-area-inset-top)) var(--gutter) calc(32px + env(safe-area-inset-bottom));
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  color: var(--mist);
+  text-align: center;
+}
+.invitation[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.invitation::backdrop { background: var(--sky-top); }
+.invitation h2 { font-size: clamp(28px, 7vw, 40px); line-height: 1.15; max-width: 13em; text-wrap: balance; }
+.invitation p { max-width: 26em; font-weight: 600; text-wrap: pretty; }
+.invitation .primary { width: min(100%, 340px); min-height: 56px; margin-top: 14px; }
+.invitation .link { background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; opacity: 0.85; }
+.invitation .glow {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 14px;
+  border: 6px solid var(--mist);
+  border-radius: 18px;
+  background: var(--sun);
+  box-shadow: 0 0 64px 14px color-mix(in srgb, var(--sun) 55%, transparent);
+}
