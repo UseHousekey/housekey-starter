@@ -19,7 +19,7 @@ You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a 
    - for **SETUP_CODE**, let your password manager make a random code of 16 or more characters, paste it here and keep it in your password manager. You can also leave it empty: Housekey then makes one, which is harder to find (see [Finding the setup code](#finding-the-setup-code)).
 2. **Wait for the first build** (a few minutes). Cloudflare shows the address of your Housekey, something like `https://housekey.<your-name>.workers.dev`. If you want your own domain, [set it up now](#choose-your-address-before-setup), before the next step.
 3. **Do the setup right away.** Until setup is done, anyone who has the setup code can become the admin. Open the address: you see the setup page. Enter the setup code, then your name.
-4. **Create a passkey.** Your browser asks you to save a passkey on this device (a phone, a computer with a fingerprint reader, Windows Hello or a security key). A passkey replaces a password: you use it to confirm admin actions. Setup then opens the admin section, and you are the admin.
+4. **Create a passkey.** Your browser asks you to save a passkey on this device (a phone, a computer with a fingerprint reader, Windows Hello or a security key). A passkey replaces a password: you use it to confirm admin actions, and to sign in to the admin section on a new device (when the passkey is synced, for example in iCloud Keychain or Google Password Manager). Setup then opens the admin section, and you are the admin.
 
    ![The setup page in two steps: first the setup code, then your name and a button to create a passkey](https://github.com/UseHousekey/housekey/raw/main/docs/images/setup.webp)
 5. **Open the app.** The admin is a person too and gets the same app: open your address in a new tab. Out of the box that is [Full house](#full-house), a house with one window lit: yours.
@@ -39,7 +39,7 @@ When someone leaves the household, open their page and press **Disable**: their 
 
 ### Choose your address before setup
 
-Passkeys and sign-in cookies belong to one hostname. If you set up Housekey on `housekey.<your-name>.workers.dev` and later move to `family.example.com`, every device has to join again and the admin needs [recovery](#recovery) to get a passkey for the new address. So decide first:
+Passkeys and sign-in cookies belong to one hostname. If you set up Housekey on `housekey.<your-name>.workers.dev` and later move to `family.example.com`, every device has to join again and the admin needs [recovery](#lost-passkeys) to get a passkey for the new address. So decide first:
 
 - **No domain?** Skip this and use the `workers.dev` address. Moving later means everyone joins again.
 - **Your own domain (recommended).** The domain's DNS must be on Cloudflare. In the Cloudflare dashboard, open **Workers & Pages**, then your Worker, then **Settings**, **Domains & Routes**, and add a custom domain. Then use only that address.
@@ -330,13 +330,21 @@ Full house invites everyone once on a phone or tablet, full screen, to add it to
 - **Notifications:** when a module sends them, each person turns them on in the app on each device (the app decides where the switch is). They need HTTPS, which Housekey always has, and on iPhone and iPad the app on the home screen: Safari itself can't receive them. If someone said no to the question, they allow them again in the browser's site settings, or on iPhone in **Settings** → **Notifications** → the app. The admin section shows which devices receive notifications.
 - **Another device for the same person:** create a new invite link on their page. Devices that are already signed in stay signed in.
 - **Changing someone's app** (only with [several apps](#several-apps-advanced)): the installed app shows the new app the next time it opens. On iPhone the home-screen icon and name keep the old app's look until the person removes the icon and adds it again. On Android the icon may update after a day or so; if it doesn't, remove and re-install the app.
-- **The admin's phone:** install the admin section from `/admin/` the same way. To sign an installed app in as the admin, use **Pair a device** on your own page in the admin section.
+- **The admin's phone:** install the admin section from `/admin/` the same way. On iPhone it starts signed out, like any installed app: press **Sign in with your passkey** in it. To sign an installed app in as the admin, use **Pair a device** on your own page in the admin section.
 
   ![The admin section on a phone: the list of people with their roles and devices, and Grandma's page with a fresh invite link](https://github.com/UseHousekey/housekey/raw/main/docs/images/admin-phone.webp)
 
 ## Recovery
 
-If the admin loses their passkeys, or signs out on their last signed-in device, nobody can open the admin section any more. Recovery reopens setup:
+### Signed out on every device
+
+A new phone, a lost laptop or cleared browser data signs you out, but your passkey usually stays with you: iCloud Keychain, Google Password Manager and most password managers keep it on your other devices too. Open `/admin/` on your Housekey address, or the **Admin? Sign in with your passkey** link at the bottom of the welcome page, and press **Sign in with your passkey**. Your browser offers the passkey; confirm with your face, fingerprint or PIN, confirm once more, and the admin section opens. The device appears under **Devices** and the sign-in in the audit log.
+
+Only the passkeys of the person who is the admin now work there, and only once setup is finished. Keep the admin passkey to yourself: anyone who has it, for example through a shared password group or family vault, can sign in as the admin.
+
+### Lost passkeys
+
+If you no longer have any of your passkeys, nobody can open the admin section any more. Recovery reopens setup:
 
 1. In the D1 console (or with `npx wrangler d1 execute DB --remote --command "..."`, which needs the repository on your computer and `npx wrangler login`), run:
    `UPDATE hk_setup SET completed_at = NULL, generated_code = NULL WHERE id = 1`
@@ -347,7 +355,7 @@ If the admin loses their passkeys, or signs out on their last signed-in device, 
    docker compose restart housekey
    ```
 2. Open your Housekey address. The setup page asks for a **newly generated** code (a chosen `SETUP_CODE` is ignored for recovery); find it as described in [Finding the setup code](#finding-the-setup-code).
-3. Finish setup with a new passkey. You are the same admin person as before. All your other admin devices are signed out, your old passkeys are removed, and your unused invites and pairing codes are cancelled. Everyone else stays signed in.
+3. Finish setup with a new passkey. You are the same admin person as before. All your other admin devices are signed out, your old passkeys are removed (they no longer sign in either), and your unused invites and pairing codes are cancelled. Everyone else stays signed in. Your browser or password manager may still offer an old passkey; it no longer works, so delete it there.
 
 While setup is open, nobody can use the apps, so finish it soon. Avoid the lockout in the first place: add a second passkey (for example on your phone and your computer) in the admin section under **Passkeys**.
 
