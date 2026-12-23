@@ -189,6 +189,11 @@ export class HouseScene {
     this.listen();
     new ResizeObserver(() => this.resize()).observe(canvas);
     document.addEventListener('visibilitychange', () => this.wake());
+    // The renderer uploads the house again by itself; only the shadows, drawn once, need drawing again.
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.renderer.shadowMap.needsUpdate = true;
+      this.wake();
+    });
     this.resize();
   }
 

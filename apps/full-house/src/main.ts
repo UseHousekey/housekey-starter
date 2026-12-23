@@ -580,12 +580,14 @@ async function loadScene() {
     const canvas = $<HTMLCanvasElement>('scene');
     scene = new module.HouseScene(canvas);
     // Phones drop the 3D context after long backgrounding or under memory pressure: show the list
-    // meanwhile, and start again once the browser gives the context back.
+    // meanwhile, and the house again once the browser gives the context back. Not by reloading: the
+    // context often comes back the moment the phone wakes, before its connection does, and a fresh
+    // page then has nothing to show.
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       document.body.classList.add('flat');
     });
-    canvas.addEventListener('webglcontextrestored', () => location.reload());
+    canvas.addEventListener('webglcontextrestored', () => document.body.classList.remove('flat'));
     scene.onPick = focus;
     scene.setPhase(phase);
     measure();
@@ -599,17 +601,29 @@ async function loadScene() {
   clearTimeout(fallback);
 }
 
+/**
+ * A page whose first requests get no answer says so after this long: until then it shows only the
+ * sky. A late answer still opens the house.
+ */
+const START_PATIENCE_MS = 8000;
+
 async function start() {
   setPhase(phase);
   onAppChange();
+  // The instance's language until me() tells this person's, so an early message isn't in English for everyone.
+  setLocale(document.querySelector('meta[name="hk-runtime"]')?.getAttribute('data-locale') ?? locale);
+  const unreachable = () => panel.replaceChildren(el('p', '', t('unreachable')), button(t('retry'), () => location.reload()));
+  const waiting = setTimeout(unreachable, START_PATIENCE_MS);
   try {
     who = await me();
     setLocale(who.locale);
     house = undefined!;
     update(who.viewAs ? await api<HouseState>('house') : await hello());
   } catch {
-    panel.replaceChildren(el('p', '', t('unreachable')), button(t('retry'), () => location.reload()));
+    unreachable();
     return;
+  } finally {
+    clearTimeout(waiting);
   }
   document.title = t('title');
   document.body.classList.toggle('simple', simple());
