@@ -25,7 +25,7 @@ You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a 
 5. **Open the app.** The admin is a person too and gets the same app: open your address in a new tab. Out of the box that is [Full house](#full-house), a house with one window lit: yours.
 6. **Invite the first person.** In the admin section, on **People**, add a person and press **Create invite link**. Send the link, for example in a chat. Everyone gets the same app; there is nothing to assign, and Full house needs no role. Roles come in when your app has parts not everyone may use.
 
-   ![The admin section: Grandma's page with her name, a fresh invite link to copy, her devices and her roles](https://github.com/UseHousekey/housekey/raw/main/docs/images/admin-person-desktop.webp)
+   ![The admin section: Grandma's page with her name and status, the tabs Overview, Devices, Access and Advanced, and on Devices a fresh invite link to copy](https://github.com/UseHousekey/housekey/raw/main/docs/images/admin-person-desktop.webp)
 7. **They join.** They open the link on their phone and tap **Join**; the app opens, and their window lights up in your house too. If a chat app opens the link in its own built-in browser, they should open it in Safari or Chrome instead; the join page says so too.
 
    <img src="https://github.com/UseHousekey/housekey/raw/main/docs/images/join-phone.webp" width="240" alt="The join page on a phone: the Full house icon and name, a picture of the house, &quot;Your window is ready, Grandma. Join, and your light comes on.&quot;, a short explanation and a Join button">
