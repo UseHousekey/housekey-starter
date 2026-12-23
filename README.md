@@ -60,7 +60,13 @@ The code stops working once setup is done. If too many wrong codes are tried (10
 
 ### If the setup page says *not found*
 
-If the setup page answers *not found* before you finished setup, someone else completed it. Don't use [recovery](#recovery), which would keep their people and devices. Start over with an empty database: delete the D1 database in the dashboard, remove the `database_id` line from `wrangler.jsonc` in your repository if the deploy added one, and commit; the next build creates a new database.
+If the setup page answers *not found* before you finished setup, someone else completed it. Don't use [recovery](#recovery), which would keep their people and devices. Start over with an empty database:
+
+1. In the Cloudflare dashboard, open **Storage & databases**, then **D1 SQL database**, and delete your Housekey database.
+2. Create a new one with the same name (**Create**, or `npx wrangler d1 create housekey`) and copy its id.
+3. In `wrangler.jsonc` in your repository, put that id in the `d1_databases` entry, replacing the old one if the deploy added it: `{ "binding": "DB", "database_name": "housekey", "database_id": "<new id>" }`. Commit, and the next build uses the empty database.
+
+Only removing the old `database_id` isn't enough: the Worker that's already deployed keeps pointing at the deleted database, and the next deploy fails because it can't find it.
 
 ### If the deploy can't create the database
 

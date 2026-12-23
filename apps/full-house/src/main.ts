@@ -378,8 +378,12 @@ function inviteToInstall() {
   const heading = el('h2', '', t('install.heading'));
   heading.id = 'invitation-heading';
   const invitation = el('dialog', 'invitation');
+  // The icon people will look for on their home screen; the heading already names the app.
+  const icon = el('img', 'icon');
+  icon.src = 'icon-512.png';
+  icon.alt = '';
   invitation.append(
-    el('div', 'glow'),
+    icon,
     heading,
     el('p', '', t('install.why')),
     button(t('install.button'), () => (invitation.close(), addToHomeScreen())),
