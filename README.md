@@ -2,7 +2,7 @@
 
 **AI makes apps easy to build. [Housekey](https://github.com/UseHousekey/housekey) makes them easy to share** with the people you choose.
 
-This is your own Housekey: a web app for your household, family or friends on your own address. Everyone joins with an invite link and gets one app that adapts to them. Make a copy of this repository, put it on Cloudflare's free plan or on your own machine with Docker, and change the example app, [Full house](#full-house), into what you need: with your own hands, or with the AI coding tool you already use.
+This is your own Housekey: a web app for the people you choose, on your own address. Everyone joins with an invite link and gets one app that adapts to them. Make a copy of this repository, put it on Cloudflare's free plan or on your own machine with Docker, and change the example app, [Full house](#full-house), into what you need: with your own hands, or with the AI coding tool you already use.
 
 ![Full house on two phones in the evening: a 3D house with a lit window for each of Alice, Bob and Grandma, each with their own thing in it. Alice, the admin, has answered today's question and reads her answer and Bob's. Grandma uses simple mode: larger text, an answer field and one large Answer button; the two other answers wait until she gives hers.](https://github.com/UseHousekey/housekey/raw/main/docs/images/hero.webp)
 
@@ -10,7 +10,7 @@ This is your own Housekey: a web app for your household, family or friends on yo
 
 ## Quick start
 
-You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a GitHub or GitLab account. You don't need to install anything.
+You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a GitHub or GitLab account. You don't need to install anything to put Full house online.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/UseHousekey/housekey-starter)
 
