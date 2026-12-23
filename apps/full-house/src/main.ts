@@ -3,7 +3,7 @@
 // https://github.com/UseHousekey/housekey/blob/main/docs/app-contract.md#one-app-for-everyone
 // All names, questions and answers are rendered as text, never as HTML.
 import '@fontsource-variable/plus-jakarta-sans';
-import { api, can, HousekeyError, install, live, me, onAppChange, pairing, push, signOut, type Me } from '@housekey/client';
+import { api, can, HousekeyError, install, live, me, onAppChange, onMeChange, pairing, push, signOut, type Me } from '@housekey/client';
 import { list, locale, setLocale, t, type Key } from './i18n';
 import { CHANGES, LIGHTS, phaseAt, THINGS, type AskedState, type HouseState, type Light, type Neighbour, type Phase, type Thing } from './model';
 import { questionFor } from './questions';
@@ -337,7 +337,7 @@ function askForm() {
   return form;
 }
 
-/** On an iPhone the app on the home screen doesn't share the browser's sign-in, so it needs a pairing code. */
+/** On an iPhone an app on the home screen that starts signed out (added before joining, or on an older iOS) needs a pairing code. */
 function pairingHint(): Child[] {
   if (readOnly() || can('admin') || install.platform() !== 'ios-safari') return [];
   return [el('p', '', t('pairHint')), button(t('pair'), () => (sheet.close(), pairing.show().catch(showError)), 'quiet')];
@@ -515,7 +515,8 @@ const SLOW_REFRESH = 60_000;
 
 /**
  * Live updates tell the app when someone joins, comes by, decorates or answers, and when a new day
- * starts; it then loads the house again. Each person's GET decides which answers they may read.
+ * starts; it then loads the house again. Each person's GET decides which answers they may read. A
+ * role or setting the admin changes reaches the open app the same way, through onMeChange.
  */
 function keepUpToDate() {
   let status = 'connecting';
@@ -557,6 +558,19 @@ function keepUpToDate() {
     else if (!readOnly() && greeted !== house.day) void quietly();
   });
   setInterval(tickPhase, 60_000);
+  // A role or setting the admin changes while the app is open (asking a question, simple mode, the
+  // name) shows at once; the menu, if open, is laid out again.
+  onMeChange((next) => {
+    who = next;
+    setLocale(who.locale);
+    document.title = t('title');
+    document.body.classList.toggle('simple', simple());
+    render();
+    if (sheet.open) {
+      sheet.close();
+      openMenu();
+    }
+  });
 }
 
 function tickPhase() {
