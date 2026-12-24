@@ -381,6 +381,10 @@ The [security model](https://github.com/UseHousekey/housekey#security-model) exp
 - [Architecture](https://github.com/UseHousekey/housekey/blob/main/docs/architecture.md): components, request flow, data model and migrations.
 - [Changelog](https://github.com/UseHousekey/housekey/blob/main/CHANGELOG.md): what changed in each version.
 
+## Support
+
+Housekey is free and open source. If it's useful to you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/devJasper).
+
 ## License
 
 [MIT](LICENSE)
