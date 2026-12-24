@@ -16,7 +16,7 @@ You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a 
 
 1. **Click "Deploy to Cloudflare".** Cloudflare copies this starter into a new repository in your GitHub or GitLab account and sets up the build. In the form:
    - keep the suggested database name (Cloudflare creates the database for you);
-   - for **SETUP_CODE**, let your password manager make a random code of 16 or more characters, paste it here and keep it in your password manager. You can also leave it empty: Housekey then makes one, which is harder to find (see [Finding the setup code](#finding-the-setup-code));
+   - for **SETUP_CODE**, let your password manager make a random code of 16 or more characters, paste it here and keep it in your password manager. Housekey makes a code of its own only when none is set, and that one is harder to find (see [Finding the setup code](#finding-the-setup-code));
    - leave **LOCALE** at `en`, or put `nl` for a Dutch interface;
    - turn off **Enable Preview builds** ([Updating](#updating) says why).
 
@@ -144,7 +144,7 @@ You need:
 
 Housekey only works over HTTPS with a certificate every phone trusts; passkeys and the installed app depend on it. A plain `http://192.168.x.x` address on your home network won't work. If you don't want to open ports, use the Cloudflare quick start above instead.
 
-1. **Get the code** and create your settings. Make your own copy of this repository on GitHub with **Use this template**, so that you can keep your changes and [updates](#updating) in it, then on the machine:
+1. **Get the code** and create your settings. Make your own copy of this repository on GitHub with **Use this template**, so that you can keep your changes and [updates](#updating) in it, and turn on its update check as step 9 of the [quick start](#quick-start) says. Then on the machine:
    ```sh
    git clone https://github.com/<you>/<your-copy>
    cd <your-copy>
