@@ -6,7 +6,7 @@ This is your own Housekey: a web app for the people you choose, on your own addr
 
 ![Full house on two phones in the evening: a 3D house with a lit window for each of Alice, Bob and Grandma, each with their own thing in it. Alice, the admin, has answered today's question and reads her answer and Bob's. Grandma uses simple mode: larger text, an answer field and one large Answer button; the two other answers wait until she gives hers.](https://github.com/UseHousekey/housekey/raw/main/docs/images/hero.webp)
 
-> **Status: pre-release.** The framework is complete for its first version but has not had a public release yet. This starter installs Housekey from npm, so it works once the `@housekey` packages are published.
+> **Status: 0.1, the first public release.** Expect changes before 1.0; the [changelog](https://github.com/UseHousekey/housekey/blob/main/CHANGELOG.md) says what each version changes and what you need to do.
 
 ## Quick start
 
